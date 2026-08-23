@@ -22,5 +22,13 @@ srpm:
 	# Secure Boot keys are not available here, so the kernel is signed with
 	# the Red Hat test keys and will not boot with Secure Boot enabled. The
 	# script only prompts about that on a tty, so it does not block in COPR.
+	#
+	# DIST: kernel-ark derives it from `rpmbuild --eval %{?dist}`, which is
+	# empty in COPR's minimal SRPM chroot (no fedora-release-common, so no
+	# macros.dist). That breaks twice: rpmbuild rejects an empty %dist, and
+	# ark maps a DIST without ".fc" to DISTRO=rhel and picks the RHEL
+	# variants. Set it from the chroot's own release. It only names the SRPM;
+	# the spec keeps %{?dist}, so every target chroot stamps its own.
 	cd pkg/fedora/kernel-surface && \
+		DIST=".fc$$(. /etc/os-release && echo $$VERSION_ID)" \
 		python3 build-linux-surface.py --mode srpm --outdir "$(outdir)"
